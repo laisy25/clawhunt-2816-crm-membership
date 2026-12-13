@@ -28,6 +28,7 @@ from crm.errors import (
     company_not_found,
     invalid_action,
     membership_not_found,
+    reason_invalid,
     reason_required,
 )
 from crm.models import (
@@ -175,8 +176,12 @@ def update_membership(
     return row
 
 
-def _clean_reason(reason: str | None) -> str | None:
+def _clean_reason(reason: str | None, action: str) -> str | None:
     text = (reason or "").strip()
+    if "\x00" in text:
+        # PostgreSQL text 列拒收 \x00（SQLite 会照收），在应用层先统一挡掉，
+        # 两个库都返回同一个 422 信封，而不是一边 200、一边走库层兜底。
+        raise reason_invalid(action)
     return text or None
 
 
@@ -205,7 +210,7 @@ def apply_status_action(
     now = now_utc()
     eff_date = effective_date or today
     from_status = current
-    cleaned = _clean_reason(reason)
+    cleaned = _clean_reason(reason, action)
 
     if action == ManualAction.suspend.value:
         row.status = MembershipStatus.suspended

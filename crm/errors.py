@@ -140,6 +140,18 @@ def reason_required(action: str) -> ApiError:
     )
 
 
+def reason_invalid(action: str, *, reason: str = "nul_character") -> ApiError:
+    """reason 里带 NUL：PostgreSQL 的 text 类型无法存储 \\x00（SQLite 可以），
+    必须在应用层统一拒绝，避免同一请求在测试库成功、在生产库 422。"""
+
+    return ApiError(
+        422,
+        "CRM_MEMBERSHIP_REASON_INVALID",
+        "reason 不能包含 NUL 字符",
+        details={"action": action, "field": "reason", "reason": reason},
+    )
+
+
 # ---------------------------------------------------------------------------
 # 框架层错误的统一信封
 #
@@ -209,6 +221,7 @@ __all__ = [
     "invalid_action",
     "membership_not_found",
     "permission_denied",
+    "reason_invalid",
     "reason_required",
     "seat_count_invalid",
     "term_out_of_range",

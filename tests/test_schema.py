@@ -53,6 +53,25 @@ def test_postgres_ddl_has_multi_tenant_indexes():
     assert "ix_crm_membership_status_logs_membership" in ddl
 
 
+def test_constraint_names_are_unique_per_table():
+    """PostgreSQL 要求同一张表的约束名唯一，SQLite 不校验。
+
+    `crm_membership_status_logs` 的 from_status / to_status 若共用同一个枚举名，
+    `Base.metadata.create_all` 在真 PG 上会直接 DuplicateObject（create_all 是
+    README 里本地起服务的路径），因此这里在元数据层面锁住。
+    """
+
+    for table in Base.metadata.sorted_tables:
+        names = [constraint.name for constraint in table.constraints if constraint.name]
+        duplicates = sorted({name for name in names if names.count(name) > 1})
+        assert not duplicates, f"{table.name} 约束名重复: {duplicates}"
+
+    log_table = Base.metadata.tables["crm_membership_status_logs"]
+    check_names = {constraint.name for constraint in log_table.constraints if constraint.name}
+    assert "ck_status_log_from_status" in check_names
+    assert "ck_status_log_to_status" in check_names
+
+
 def test_migration_file_defines_upgrade_and_downgrade():
     spec = importlib.util.spec_from_file_location("migration_2816", MIGRATION)
     module = importlib.util.module_from_spec(spec)

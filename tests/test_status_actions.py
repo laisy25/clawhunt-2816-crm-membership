@@ -210,6 +210,33 @@ def test_suspend_reason_optional_and_defaults_to_today(env):
     assert response.json()["suspended_at"].startswith(str(TODAY))
 
 
+def test_long_suspend_reason_is_stored(env):
+    """suspend_reason 与 terminate_reason 同为 Text：长备注在 SQLite 与 PG 上行为一致。
+
+    原实现是 VARCHAR(500)，SQLite 不校验长度、PostgreSQL 会 422，属方言漂移；
+    PG 侧复核见 review 报告。
+    """
+
+    membership = create_membership(env)
+    reason = "欠费复核说明" * 200  # 1200 字符
+    response = action(env, membership["id"], {"action": "suspend", "reason": reason})
+    assert response.status_code == 200, response.text
+    assert response.json()["suspend_reason"] == reason
+
+
+@pytest.mark.parametrize("action_name", ["suspend", "terminate"])
+def test_reason_with_nul_is_rejected_with_stable_code(env, action_name):
+    """PostgreSQL 的 text 列不能存 NUL；应用层统一拒绝，避免 SQLite 200 / PG 422。"""
+
+    membership = create_membership(env)
+    response = action(env, membership["id"], {"action": action_name, "reason": "bad\x00nul"})
+    assert response.status_code == 422, response.text
+    body = response.json()
+    assert body["code"] == "CRM_MEMBERSHIP_REASON_INVALID"
+    assert body["details"] == {"action": action_name, "field": "reason", "reason": "nul_character"}
+    assert env.membership(uuid.UUID(membership["id"])).status is MembershipStatus.active
+
+
 def test_status_action_requires_status_permission(env):
     membership = create_membership(env)
     read_only = auth_headers(permissions=("crm.membership.read", "crm.membership.write"))

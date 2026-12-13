@@ -1,7 +1,7 @@
 # S2-CRM-019 真实 HTTP 演示
-# base_url = http://127.0.0.1:18080
-# db       = postgresql+psycopg://postgres@127.0.0.1:55433/member_space_demo
-# utc      = 2026-12-13T15:14:53.973893Z
+# base_url = http://127.0.0.1:18086
+# db       = postgresql+psycopg://crm_app@127.0.0.1:58416/member_space
+# utc      = 2026-12-13T15:46:33.035619Z
 # 业务「今天」= 2026-12-13（演示数据按此日期构造，便于读边界）
 
 $ GET /healthz -> 200 {"status":"ok"}
@@ -11,7 +11,7 @@ $ GET /healthz -> 200 {"status":"ok"}
 $ POST /api/crm/memberships
   body: {"company_id": "dddddddd-0000-4000-8000-00000000000a", "tier": "flex", "seat_count": 0, "annual_fee_fen": 0, "start_date": "2026-12-03", "end_date": "2027-07-01"}
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 201 {"id":"cbefb011-bf95-4231-8ce9-9d0484f56210","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"flex","seat_count":0,"annual_fee_fen":0,"start_date":"2026-12-03","end_date":"2027-07-01","status":"active","status_changed_at":"2026-12-13T15:14:54.934361Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"terminate_reason"…
+  -> 201 {"id":"7e540d59-07a1-49eb-ac9b-4ef205b9d2bb","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"flex","seat_count":0,"annual_fee_fen":0,"start_date":"2026-12-03","end_date":"2027-07-01","status":"active","status_changed_at":"2026-12-13T15:46:34.187402Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"terminate_reason"…
 
 $ POST /api/crm/memberships
   body: {"company_id": "dddddddd-0000-4000-8000-00000000000a", "tier": "standard", "seat_count": 0, "annual_fee_fen": 123456, "start_date": "2026-12-13", "end_date": "2027-01-12"}
@@ -33,63 +33,63 @@ $ POST /api/crm/memberships
 $ POST /api/crm/memberships
   body: {"company_id": "dddddddd-0000-4000-8000-00000000000a", "tier": "standard", "seat_count": 2, "annual_fee_fen": 1200000, "start_date": "2026-12-23", "end_date": "2027-01-22"}
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 201 {"id":"174f60a3-b2ea-4ea8-99cb-106fe7535f49","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":2,"annual_fee_fen":1200000,"start_date":"2026-12-23","end_date":"2027-01-22","status":"pending","status_changed_at":"2026-12-13T15:14:54.974182Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termin…
+  -> 201 {"id":"553daad2-f7db-436f-88c2-31e189e538ef","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":2,"annual_fee_fen":1200000,"start_date":"2026-12-23","end_date":"2027-01-22","status":"pending","status_changed_at":"2026-12-13T15:46:34.242056Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termin…
 
 $ POST /api/crm/memberships
   body: {"company_id": "dddddddd-0000-4000-8000-00000000000a", "tier": "standard", "seat_count": 2, "annual_fee_fen": 1200000, "start_date": "2026-12-13", "end_date": "2027-01-22"}
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 201 {"id":"c0cdc15c-6566-4a8c-afbb-aef5cd83997d","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":2,"annual_fee_fen":1200000,"start_date":"2026-12-13","end_date":"2027-01-22","status":"active","status_changed_at":"2026-12-13T15:14:54.980374Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termina…
+  -> 201 {"id":"6d7c20f4-a530-4ff0-8657-d7885a667567","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":2,"annual_fee_fen":1200000,"start_date":"2026-12-13","end_date":"2027-01-22","status":"active","status_changed_at":"2026-12-13T15:46:34.250052Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termina…
 
 $ POST /api/crm/memberships
   body: {"company_id": "dddddddd-0000-4000-8000-00000000000a", "tier": "standard", "seat_count": 2, "annual_fee_fen": 1200000, "start_date": "2026-09-04", "end_date": "2027-01-13"}
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 201 {"id":"a442e7dd-4a6b-460f-9161-7718de331c93","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":2,"annual_fee_fen":1200000,"start_date":"2026-09-04","end_date":"2027-01-13","status":"active","status_changed_at":"2026-12-13T15:14:54.985247Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termina…
+  -> 201 {"id":"616e83b2-a48c-4038-8fd6-da9b74905610","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":2,"annual_fee_fen":1200000,"start_date":"2026-09-04","end_date":"2027-01-13","status":"active","status_changed_at":"2026-12-13T15:46:34.256340Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termina…
 
 $ POST /api/crm/memberships
   body: {"company_id": "dddddddd-0000-4000-8000-00000000000a", "tier": "standard", "seat_count": 2, "annual_fee_fen": 1200000, "start_date": "2026-09-04", "end_date": "2027-01-12"}
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 201 {"id":"3fc17e10-92bb-4486-b15b-816e8965b4b8","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":2,"annual_fee_fen":1200000,"start_date":"2026-09-04","end_date":"2027-01-12","status":"expiring","status_changed_at":"2026-12-13T15:14:54.990062Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termi…
+  -> 201 {"id":"23d58ff5-4966-4780-a057-b891ea9594b8","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":2,"annual_fee_fen":1200000,"start_date":"2026-09-04","end_date":"2027-01-12","status":"expiring","status_changed_at":"2026-12-13T15:46:34.261488Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termi…
 
 $ POST /api/crm/memberships
   body: {"company_id": "dddddddd-0000-4000-8000-00000000000a", "tier": "standard", "seat_count": 2, "annual_fee_fen": 1200000, "start_date": "2026-09-04", "end_date": "2026-12-13"}
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 201 {"id":"1419c072-90b2-4afd-8fa2-e739c26dc776","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":2,"annual_fee_fen":1200000,"start_date":"2026-09-04","end_date":"2026-12-13","status":"expiring","status_changed_at":"2026-12-13T15:14:54.994428Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termi…
+  -> 201 {"id":"5d6ce2b4-d959-4db8-8ef9-c24111f9bc62","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":2,"annual_fee_fen":1200000,"start_date":"2026-09-04","end_date":"2026-12-13","status":"expiring","status_changed_at":"2026-12-13T15:46:34.267607Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termi…
 
 $ POST /api/crm/memberships
   body: {"company_id": "dddddddd-0000-4000-8000-00000000000a", "tier": "standard", "seat_count": 2, "annual_fee_fen": 1200000, "start_date": "2026-11-13", "end_date": "2026-12-12"}
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 201 {"id":"bfe9e4a8-d17a-41d4-b0a7-f6330c5b39aa","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":2,"annual_fee_fen":1200000,"start_date":"2026-11-13","end_date":"2026-12-12","status":"expired","status_changed_at":"2026-12-13T15:14:54.998604Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termin…
+  -> 201 {"id":"b4715c3c-ada1-4326-8709-be0419d50859","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":2,"annual_fee_fen":1200000,"start_date":"2026-11-13","end_date":"2026-12-12","status":"expired","status_changed_at":"2026-12-13T15:46:34.273439Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termin…
 
 $ POST /api/crm/memberships
   body: {"company_id": "dddddddd-0000-4000-8000-00000000000a", "tier": "standard", "seat_count": 2, "annual_fee_fen": 1200000, "start_date": "2027-01-22", "end_date": "2027-01-22"}
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 201 {"id":"786e88f6-6655-4f10-9693-977e90ad6c5f","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":2,"annual_fee_fen":1200000,"start_date":"2027-01-22","end_date":"2027-01-22","status":"pending","status_changed_at":"2026-12-13T15:14:55.003267Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termin…
+  -> 201 {"id":"53da6a1f-74be-4b2a-a789-6b4d6694ffa0","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":2,"annual_fee_fen":1200000,"start_date":"2027-01-22","end_date":"2027-01-22","status":"pending","status_changed_at":"2026-12-13T15:46:34.278594Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termin…
 
 ## 验收 2：suspend 后 resume，状态按当天日期重新派生（不回到 active）
 
 $ POST /api/crm/memberships
   body: {"company_id": "dddddddd-0000-4000-8000-00000000000a", "tier": "premium", "seat_count": 3, "annual_fee_fen": 5000000, "start_date": "2026-09-04", "end_date": "2026-12-18"}
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 201 {"id":"c157512c-5304-41a7-9121-8b80e1b29a66","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"premium","seat_count":3,"annual_fee_fen":5000000,"start_date":"2026-09-04","end_date":"2026-12-18","status":"expiring","status_changed_at":"2026-12-13T15:14:55.006882Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termin…
+  -> 201 {"id":"7ca3b8e2-8bc1-4d60-bbe1-21466b9a0a32","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"premium","seat_count":3,"annual_fee_fen":5000000,"start_date":"2026-09-04","end_date":"2026-12-18","status":"expiring","status_changed_at":"2026-12-13T15:46:34.283735Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termin…
 
-$ POST /api/crm/memberships/c157512c-5304-41a7-9121-8b80e1b29a66/status
+$ POST /api/crm/memberships/7ca3b8e2-8bc1-4d60-bbe1-21466b9a0a32/status
   body: {"action": "suspend", "reason": "合同复核"}
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 200 {"id":"c157512c-5304-41a7-9121-8b80e1b29a66","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"premium","seat_count":3,"annual_fee_fen":5000000,"start_date":"2026-09-04","end_date":"2026-12-18","status":"suspended","status_changed_at":"2026-12-13T15:14:55.012833Z","suspended_at":"2026-12-13T00:00:00Z","suspend_reason":"合同复核","termin…
+  -> 200 {"id":"7ca3b8e2-8bc1-4d60-bbe1-21466b9a0a32","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"premium","seat_count":3,"annual_fee_fen":5000000,"start_date":"2026-09-04","end_date":"2026-12-18","status":"suspended","status_changed_at":"2026-12-13T15:46:34.290879Z","suspended_at":"2026-12-13T00:00:00Z","suspend_reason":"合同复核","termin…
 
-$ POST /api/crm/memberships/c157512c-5304-41a7-9121-8b80e1b29a66/status
+$ POST /api/crm/memberships/7ca3b8e2-8bc1-4d60-bbe1-21466b9a0a32/status
   body: {"action": "resume"}
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 200 {"id":"c157512c-5304-41a7-9121-8b80e1b29a66","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"premium","seat_count":3,"annual_fee_fen":5000000,"start_date":"2026-09-04","end_date":"2026-12-18","status":"expiring","status_changed_at":"2026-12-13T15:14:55.030369Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termin…
+  -> 200 {"id":"7ca3b8e2-8bc1-4d60-bbe1-21466b9a0a32","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"premium","seat_count":3,"annual_fee_fen":5000000,"start_date":"2026-09-04","end_date":"2026-12-18","status":"expiring","status_changed_at":"2026-12-13T15:46:34.308732Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termin…
 
 ## 验收 3：对 expired 会籍执行 terminate 返回 409，details 列出允许动作
 
 $ POST /api/crm/memberships
   body: {"company_id": "dddddddd-0000-4000-8000-00000000000a", "tier": "standard", "seat_count": 1, "annual_fee_fen": 100, "start_date": "2026-10-14", "end_date": "2026-12-11"}
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 201 {"id":"aaf8df02-cb84-4f03-b8b2-ca459af223e6","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":1,"annual_fee_fen":100,"start_date":"2026-10-14","end_date":"2026-12-11","status":"expired","status_changed_at":"2026-12-13T15:14:55.036506Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"terminate_…
+  -> 201 {"id":"9ed5f48f-eff7-4482-877a-5995e6e3f908","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":1,"annual_fee_fen":100,"start_date":"2026-10-14","end_date":"2026-12-11","status":"expired","status_changed_at":"2026-12-13T15:46:34.315414Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"terminate_…
 
-$ POST /api/crm/memberships/aaf8df02-cb84-4f03-b8b2-ca459af223e6/status
+$ POST /api/crm/memberships/9ed5f48f-eff7-4482-877a-5995e6e3f908/status
   body: {"action": "terminate", "reason": "已到期"}
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
   -> 409 {"code":"CRM_MEMBERSHIP_INVALID_ACTION","message":"当前状态不允许该操作","details":{"current_status":"expired","allowed_actions":[]}}
@@ -100,11 +100,11 @@ $ GET /api/crm/not-a-route
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
   -> 404 {"code":"CRM_HTTP_NOT_FOUND","message":"资源或接口不存在","details":{"method":"GET","path":"/api/crm/not-a-route"}}
 
-$ DELETE /api/crm/memberships/c157512c-5304-41a7-9121-8b80e1b29a66
+$ DELETE /api/crm/memberships/7ca3b8e2-8bc1-4d60-bbe1-21466b9a0a32
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 405 {"code":"CRM_HTTP_METHOD_NOT_ALLOWED","message":"该路径不支持此 HTTP 方法","details":{"method":"DELETE","path":"/api/crm/memberships/c157512c-5304-41a7-9121-8b80e1b29a66"}}
+  -> 405 {"code":"CRM_HTTP_METHOD_NOT_ALLOWED","message":"该路径不支持此 HTTP 方法","details":{"method":"DELETE","path":"/api/crm/memberships/7ca3b8e2-8bc1-4d60-bbe1-21466b9a0a32"}}
 
-$ GET /api/crm/memberships/c157512c-5304-41a7-9121-8b80e1b29a66
+$ GET /api/crm/memberships/7ca3b8e2-8bc1-4d60-bbe1-21466b9a0a32
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
   -> 401 {"code":"CRM_UNAUTHENTICATED","message":"缺少登录上下文或身份头非法"}
 
@@ -116,16 +116,16 @@ $ POST /api/crm/memberships
 $ POST /api/crm/memberships
   body: {"company_id": "dddddddd-0000-4000-8000-00000000000a", "tier": "standard", "seat_count": 1, "annual_fee_fen": 100, "start_date": "9999-12-01", "end_date": "9999-12-31"}
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 201 {"id":"79da1822-d1a5-4ec5-ba5e-74df234177fe","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":1,"annual_fee_fen":100,"start_date":"9999-12-01","end_date":"9999-12-31","status":"pending","status_changed_at":"2026-12-13T15:14:55.052994Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"terminate_…
+  -> 201 {"id":"9b9af8e3-2d25-4d35-8215-f5b7196f7434","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"standard","seat_count":1,"annual_fee_fen":100,"start_date":"9999-12-01","end_date":"9999-12-31","status":"pending","status_changed_at":"2026-12-13T15:46:34.337455Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"terminate_…
 
 ## 时间戳统一 UTC（Z 结尾）
-$ GET /api/crm/memberships/c157512c-5304-41a7-9121-8b80e1b29a66
+$ GET /api/crm/memberships/7ca3b8e2-8bc1-4d60-bbe1-21466b9a0a32
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 200 {"id":"c157512c-5304-41a7-9121-8b80e1b29a66","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"premium","seat_count":3,"annual_fee_fen":5000000,"start_date":"2026-09-04","end_date":"2026-12-18","status":"expiring","status_changed_at":"2026-12-13T15:14:55.030369Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termin…
+  -> 200 {"id":"7ca3b8e2-8bc1-4d60-bbe1-21466b9a0a32","org_id":"aaaaaaaa-0000-4000-8000-000000000001","site_id":"cccccccc-0000-4000-8000-000000000001","company_id":"dddddddd-0000-4000-8000-00000000000a","contract_id":null,"tier":"premium","seat_count":3,"annual_fee_fen":5000000,"start_date":"2026-09-04","end_date":"2026-12-18","status":"expiring","status_changed_at":"2026-12-13T15:46:34.308732Z","suspended_at":null,"suspend_reason":null,"terminated_at":null,"termin…
 
-$ GET /api/crm/memberships/c157512c-5304-41a7-9121-8b80e1b29a66/status-logs
+$ GET /api/crm/memberships/7ca3b8e2-8bc1-4d60-bbe1-21466b9a0a32/status-logs
   headers: {"X-User-Id": "bbbbbbbb-0000-4000-8000-000000000001", "X-Org-Id": "aaaaaaaa-0000-4000-8000-000000000001", "X-Site-Id": "cccccccc-0000-4000-8000-000000000001", "X-Permissions": "crm.membership.read,crm.membership.write,crm.membership.status"}
-  -> 200 [{"id":"4367e1cf-3f01-4c64-8180-7a56ed5c63ba","membership_id":"c157512c-5304-41a7-9121-8b80e1b29a66","action":"suspend","from_status":"expiring","to_status":"suspended","reason":"合同复核","effective_date":"2026-12-13","created_at":"2026-12-13T15:14:55.012833Z"},{"id":"59316e8e-2d48-4977-9e35-95a043bc2f22","membership_id":"c157512c-5304-41a7-9121-8b80e1b29a66","action":"resume","from_status":"suspended","to_status":"expiring","reason":null,"effective_date":"20…
+  -> 200 [{"id":"34f2d3d4-6415-4b04-b8e5-6cabd61f102f","membership_id":"7ca3b8e2-8bc1-4d60-bbe1-21466b9a0a32","action":"suspend","from_status":"expiring","to_status":"suspended","reason":"合同复核","effective_date":"2026-12-13","created_at":"2026-12-13T15:46:34.290879Z"},{"id":"80967be0-4578-4f6a-9270-82f86eb8df5c","membership_id":"7ca3b8e2-8bc1-4d60-bbe1-21466b9a0a32","action":"resume","from_status":"suspended","to_status":"expiring","reason":null,"effective_date":"20…
 
 
 结论: 四条验收场景与信封/失败关闭/UTC 全部符合预期

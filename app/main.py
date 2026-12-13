@@ -1,6 +1,7 @@
 """FastAPI 应用入口（S2-CRM-019 会籍日期与档位校验、状态派生、人工状态操作）。
 
 本地运行：
+    mkdir -p var
     CRM_DATABASE_URL=sqlite:///./var/local.db \\
     CRM_AUTO_CREATE_SCHEMA=true \\
     uvicorn app.main:create_app --factory --port 8000

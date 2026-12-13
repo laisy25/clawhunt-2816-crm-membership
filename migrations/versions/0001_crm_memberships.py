@@ -67,7 +67,7 @@ def upgrade() -> None:
         sa.Column("status", sa.String(length=16), nullable=False),
         sa.Column("status_changed_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("suspended_at", sa.DateTime(timezone=True), nullable=True),
-        sa.Column("suspend_reason", sa.String(length=500), nullable=True),
+        sa.Column("suspend_reason", sa.Text(), nullable=True),
         sa.Column("terminated_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("terminate_reason", sa.Text(), nullable=True),
         *ORGANIZATION_COLUMNS,

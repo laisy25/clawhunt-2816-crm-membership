@@ -9,7 +9,7 @@
 crm/validation/membership.py   校验规则（日期区间、1 天–60 个月、档位席位、年费、合同归属）；重导出 derive_membership_status
 crm/domain/status.py           derive_membership_status 纯函数 + 各状态允许动作表
 crm/services/membership_service.py  创建 / 改期 / 人工动作（写审计）
-crm/api/memberships.py         4 个接口
+crm/api/memberships.py         5 个接口（创建 / 详情 / 改期 / 人工状态 / 状态日志）
 crm/models.py                  companies / contracts / crm_memberships / crm_membership_status_logs
 crm/errors.py                  业务错误码 + 框架层错误的统一 JSON 信封
 migrations/versions/0001_crm_memberships.py   Alembic 初始迁移
@@ -17,7 +17,7 @@ scripts/migration_check.py     PostgreSQL 16 真库上的 Alembic 三步迁移�
 scripts/http_demo.py           起 uvicorn + 真 PG，按四条验收场景发真实 HTTP 请求
 scripts/pg_check.py            PostgreSQL 16 真库校验（SQL 派生 vs Python 派生、库层约束）
 scripts/oracle_check.py        任意输入 + 标准答案对账（随机创建/改期/人工动作）
-tests/                         169 条 pytest（派生、校验、接口、人工动作、鲁棒性矩阵、DDL 自检、标准答案对账）
+tests/                         173 条 pytest（派生、校验、接口、人工动作、鲁棒性矩阵、DDL 自检、标准答案对账）
 tests/test_hardening.py        鲁棒性矩阵：任何输入都不 500、缺数据范围失败关闭、统一信封、UTC 时间戳
 tests/oracle.py                独立标准答案（不 import crm.*，按工单文字重算）
 evidence/                      tests.txt、migration.txt、http-demo.txt、postgres-check.txt、oracle*.txt
@@ -29,7 +29,7 @@ evidence/                      tests.txt、migration.txt、http-demo.txt、postg
 pip install -r requirements.txt -r requirements-dev.txt
 
 # 测试（SQLite，每用例独立库；不依赖 Docker / PG / Redis）
-python -m pytest                         # 169 passed，退出码 0
+python -m pytest                         # 173 passed，退出码 0
 python scripts/run_tests.py              # 同上，并把原始输出写 evidence/tests.txt
 python -m pytest -q tests/test_derive_status.py   # 只跑派生用例
 
@@ -37,7 +37,8 @@ python -m pytest -q tests/test_derive_status.py   # 只跑派生用例
 python scripts/oracle_check.py --rounds 200 --seed 20261213
 python scripts/oracle_check.py --rounds 200 --seed 20261213 --sensitivity
 
-# 本地起服务（表结构可直接 create_all）
+# 本地起服务（表结构可直接 create_all；var/ 在 .gitignore 里，全新 clone 需先建目录）
+mkdir -p var
 CRM_DATABASE_URL=sqlite:///./var/local.db CRM_AUTO_CREATE_SCHEMA=true \
   uvicorn app.main:create_app --factory --port 8000
 
@@ -68,7 +69,7 @@ CRM_PG_BIN=/path/to/pgsql/bin python scripts/pg_check.py   # 结果写 evidence/
 ```mermaid
 stateDiagram-v2
     [*] --> pending: 创建/改期，today < start_date
-    [*] --> active: 创建/改期，start_date ≤ today ≤ end_date-30
+    [*] --> active: 创建/改期，start_date ≤ today < end_date-30
     [*] --> expiring: 创建/改期，end_date-30 ≤ today ≤ end_date
     [*] --> expired: 创建/改期，today > end_date
     pending --> active: 日终批量刷新（日期推进）
@@ -131,9 +132,10 @@ stateDiagram-v2
 | 缺 / 非法 `X-Org-Id`、`X-User-Id` | 401 | `CRM_UNAUTHENTICATED` |
 | 缺权限码 | 403 | `CRM_PERMISSION_DENIED` |
 | 会籍不存在（含跨 org、软删除） | 404 | `CRM_MEMBERSHIP_NOT_FOUND` |
+| 企业不存在（含跨 org、软删除） | 404 | `CRM_COMPANY_NOT_FOUND` |
 | 未知路由 / 方法不允许 | 404 / 405 | `CRM_HTTP_NOT_FOUND` / `CRM_HTTP_METHOD_NOT_ALLOWED` |
 | 字段校验失败（含 null、类型错） | 422 | `CRM_VALIDATION_ERROR`（`errors[]` 逐字段） |
-| 业务校验失败 | 422 | `CRM_MEMBERSHIP_DATE_RANGE` / `TERM_RANGE` / `SEAT_COUNT` / `FEE_INVALID` / `CONTRACT_MISMATCH` / `REASON_REQUIRED` |
+| 业务校验失败 | 422 | `CRM_MEMBERSHIP_DATE_RANGE` / `TERM_RANGE` / `SEAT_COUNT` / `FEE_INVALID` / `CONTRACT_MISMATCH` / `REASON_REQUIRED` / `REASON_INVALID` |
 | 非法人工动作 | 409 | `CRM_MEMBERSHIP_INVALID_ACTION`（`details.allowed_actions`） |
 | 未预期异常 | 500 | `CRM_INTERNAL_ERROR`（不含堆栈） |
 | 库层约束最后防线 | 422 | `CRM_MEMBERSHIP_CONSTRAINT_VIOLATION` |
@@ -142,7 +144,7 @@ stateDiagram-v2
 null 字段、超 BIGINT 整数（`2**63` / `2**80`）、超长 header（20 KB `X-Permissions`）、
 日历两端日期（`0001-01-01` / `9999-12-31`）、含 NUL 的查询串与路径、畸形 JSON、
 非对象 JSON、错误 `Content-Type`、非法 UUID——全部落 4xx 或正常 200/201，没有 500。
-**缺数据范围必须失败关闭**：四个接口在缺 `X-Org-Id` 时一律 401，`org_id` 只取登录上下文；
+**缺数据范围必须失败关闭**：五个接口在缺 `X-Org-Id` 时一律 401，`org_id` 只取登录上下文；
 拿别的 org 头读本 org 记录返回 404，不泄露存在性。
 **时间戳统一 UTC**：`created_at` / `updated_at` / `status_changed_at` / `suspended_at` /
 `terminated_at` 全部以 `Z` 结尾的 UTC 输出（`2026-12-13T15:14:55.003267Z`）。
@@ -197,7 +199,7 @@ null 字段、超 BIGINT 整数（`2**63` / `2**80`）、超长 header（20 KB `
 
 ## 测试与证据
 
-- `evidence/tests.txt`：`python -m pytest` 原样输出，**169 passed**，退出码 0。
+- `evidence/tests.txt`：`python -m pytest` 原样输出，**173 passed**，退出码 0。
   其中派生边界参数化 15 组（start 当天、end 当天、end 前第 30/31 天、人工状态优先、环境变量 N=7 等），
   另有 `tests/test_hardening.py` 58 条鲁棒性/失败关闭/信封/UTC 用例。
 - `evidence/migration.txt`：PostgreSQL **16** 真集群上的 Alembic 三步迁移，逐步退出码
@@ -220,8 +222,9 @@ null 字段、超 BIGINT 整数（`2**63` / `2**80`）、超长 header（20 KB `
 
 ## 设计说明
 
-- **并发**：状态变更都是单行 `UPDATE`，PostgreSQL 行锁天然串行；改期与人工动作都写
-  `status_changed_at`/`updated_at`，便于排查覆盖顺序。多实例无需分布式锁。
+- **并发**：状态变更是单行 `UPDATE`，PostgreSQL 行锁保证写提交串行；但准入判断在读取侧
+  （未加 `SELECT … FOR UPDATE`、也未加版本号），同一会籍的并发人工动作以**最后提交为准**，
+  审计表保留全部动作。改期与人工动作都写 `status_changed_at`/`updated_at`，便于排查覆盖顺序。
 - **审计**：人工动作只追加 `crm_membership_status_logs`，不覆盖历史；`terminate_reason`
   同时冗余在会籍行上，列表页不必联表。
 - **软删除与租户**：所有查询固定 `org_id + deleted_at IS NULL`，跨租户一律 404。

@@ -8,7 +8,7 @@ port: 55432
 [ready] 127.0.0.1:55432 - accepting connections
 [createdb member_space_2816] exit=0 
 
-== 三步 1/3  alemic upgrade head ==
+== 三步 1/3  alembic upgrade head ==
 $ CRM_DATABASE_URL=postgresql+psycopg://postgres@127.0.0.1:55432/member_space_2816 python -m alembic upgrade head
 exit code: 0
   INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.

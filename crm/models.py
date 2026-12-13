@@ -159,7 +159,9 @@ class Membership(OrgScopedMixin, Base):
     )
     status_changed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     suspended_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
-    suspend_reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # 与 terminate_reason 一致用 Text：SQLite 不校验 VARCHAR 长度、PostgreSQL 校验，
+    # 若这里保留 String(500)，同一个 600 字 reason 在测试库成功、在生产库 422，属方言漂移。
+    suspend_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     terminated_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     terminate_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
@@ -177,8 +179,14 @@ class MembershipStatusLog(OrgScopedMixin, Base):
         nullable=False,
     )
     action: Mapped[ManualAction] = mapped_column(_enum(ManualAction, "membership_manual_action"), nullable=False)
-    from_status: Mapped[MembershipStatus] = mapped_column(_enum(MembershipStatus, "membership_status"), nullable=False)
-    to_status: Mapped[MembershipStatus] = mapped_column(_enum(MembershipStatus, "membership_status"), nullable=False)
+    # 同一张表里两个 CHECK 不能同名：PostgreSQL 会在 CREATE TABLE 时报
+    # DuplicateObject（SQLite 不校验，所以只有真 PG 才暴露）。名字与迁移文件保持一致。
+    from_status: Mapped[MembershipStatus] = mapped_column(
+        _enum(MembershipStatus, "ck_status_log_from_status"), nullable=False
+    )
+    to_status: Mapped[MembershipStatus] = mapped_column(
+        _enum(MembershipStatus, "ck_status_log_to_status"), nullable=False
+    )
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     effective_date: Mapped[date | None] = mapped_column(Date, nullable=True)
 
