@@ -1,0 +1,7 @@
+$ python scripts/oracle_check.py --rounds 200 --seed 20261213 --sensitivity
+
+灵敏度（故意改错标准答案，要求对账能报偏差）：
+- 窗口改错：距 end 恰好 N+1 天 → 200/200 轮不一致；N 天 → 200/200 轮仍一致
+- 把 flex 当固定席位档：200/200 轮判定不同
+结论: 对账非空跑
+exit code: 0

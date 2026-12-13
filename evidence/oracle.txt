@@ -1,0 +1,13 @@
+$ python scripts/oracle_check.py --rounds 200 --seed 20261213
+
+标准答案由 tests/oracle.py 独立重算（不 import crm.*），随机输入逐条对账。
+
+纯函数派生: 400/400 轮 → 不一致 0（active 157 expired 123 expiring 109 pending 11）
+人工状态优先: 400/400 轮原样返回
+HTTP 创建: 200 轮 → 201×56 / 422×144，code 与状态逐条比对
+人工动作链: 200×44 / 409×53 / 422×5，状态与 allowed_actions 逐条比对
+
+不一致: 0
+
+结论: 全部一致
+exit code: 0

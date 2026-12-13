@@ -1,0 +1,32 @@
+postgres (PostgreSQL) 16.2
+initdb: initdb -U postgres -A trust -E UTF8 --locale=C 完成
+运行方式: postgres --single -D var/pgdata-2816 postgres（不占端口，跑真实 executor/约束；TCP 三步迁移见 scripts/migration_check.py）
+迁移 SQL: alembic upgrade head --sql（22 条语句，PG 方言）
+
+== 派生口径比对（SQL CASE vs Python derive_status_from_dates，N=30，today=2026-06-15）==
+id | label | py_expected | sql_derived | verdict
+1 | pending_before_start | pending | pending | MATCH
+2 | start_day_active | active | active | MATCH
+3 | active_mid_term | active | active | MATCH
+4 | expiring_31_days | active | active | MATCH
+5 | expiring_30_days | expiring | expiring | MATCH
+6 | expiring_end_day | expiring | expiring | MATCH
+7 | expired_day_after_end | expired | expired | MATCH
+8 | expired_far_back | expired | expired | MATCH
+9 | leap_start_active | active | active | MATCH
+10 | sixty_months_max | active | active | MATCH
+
+== 库层约束（非法行被 PostgreSQL 拒绝）==
+new row for relation "crm_memberships" violates check constraint "ck_crm_memberships_date_range"
+new row for relation "crm_memberships" violates check constraint "ck_crm_memberships_fee_non_negative"
+new row for relation "crm_memberships" violates check constraint "membership_tier"
+new row for relation "crm_memberships" violates check constraint "membership_status"
+
+== 日终批量刷新 UPDATE 后状态 ==
+7777 -> active
+8888 -> expiring
+aaaa -> expired
+bbbb -> suspended
+cccc -> pending
+
+结论: 全部通过

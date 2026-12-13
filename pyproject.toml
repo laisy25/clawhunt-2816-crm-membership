@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "member-space-crm-memberships"
+version = "1.0.0"
+description = "会员空间平台 · 会籍日期与档位校验、状态派生与人工状态操作（S2-CRM-019）"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.7",
+    "SQLAlchemy>=2.0",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "httpx>=0.27"]
+
+[tool.setuptools]
+packages = [
+    "app",
+    "crm",
+    "crm.api",
+    "crm.domain",
+    "crm.schemas",
+    "crm.services",
+    "crm.validation",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
