@@ -72,6 +72,25 @@ def test_constraint_names_are_unique_per_table():
     assert "ck_status_log_to_status" in check_names
 
 
+def test_enum_columns_use_migration_varchar_width():
+    """create_all 与 Alembic 迁移两条建表路径的枚举列宽度必须一致（VARCHAR(16)）。
+
+    迁移文件写的是 ``String(16)``；SQLAlchemy 的 ``Enum(native_enum=False)`` 若不给
+    ``length``，会按最长成员生成 VARCHAR(9)/VARCHAR(10)。两条路径因此产生不同 DDL，
+    ``alembic check`` 在真 PG 上报 6 处 type drift（复核时实测）。这里在 DDL 层锁住。
+    """
+
+    ddl = compiled_ddl()
+    for declaration in (
+        "tier VARCHAR(16)",
+        "status VARCHAR(16)",
+        "action VARCHAR(16)",
+        "from_status VARCHAR(16)",
+        "to_status VARCHAR(16)",
+    ):
+        assert declaration in ddl, f"DDL 缺少 {declaration}"
+
+
 def test_migration_file_defines_upgrade_and_downgrade():
     spec = importlib.util.spec_from_file_location("migration_2816", MIGRATION)
     module = importlib.util.module_from_spec(spec)

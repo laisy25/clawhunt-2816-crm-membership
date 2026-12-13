@@ -86,11 +86,17 @@ class ManualAction(str, enum.Enum):
 
 
 def _enum(enum_cls: type[enum.Enum], name: str) -> Enum:
-    """非原生枚举 + CHECK 约束：PG/SQLite 行为一致，库层也挡住脏值。"""
+    """非原生枚举 + CHECK 约束：PG/SQLite 行为一致，库层也挡住脏值。
+
+    ``length=16`` 必须与迁移文件的 ``String(16)`` 对齐：不显式给长度时 SQLAlchemy
+    按最长成员算 VARCHAR 宽度（tier=9、status=10），``create_all`` 与 Alembic 迁移
+    两条建表路径在真 PG 上会建出不同宽度的列，``alembic check`` 报 6 处 type drift。
+    """
 
     return Enum(
         enum_cls,
         name=name,
+        length=16,
         native_enum=False,
         create_constraint=True,
         validate_strings=True,

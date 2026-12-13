@@ -17,7 +17,7 @@ scripts/migration_check.py     PostgreSQL 16 真库上的 Alembic 三步迁移�
 scripts/http_demo.py           起 uvicorn + 真 PG，按四条验收场景发真实 HTTP 请求
 scripts/pg_check.py            PostgreSQL 16 真库校验（SQL 派生 vs Python 派生、库层约束）
 scripts/oracle_check.py        任意输入 + 标准答案对账（随机创建/改期/人工动作）
-tests/                         173 条 pytest（派生、校验、接口、人工动作、鲁棒性矩阵、DDL 自检、标准答案对账）
+tests/                         174 条 pytest（派生、校验、接口、人工动作、鲁棒性矩阵、DDL 自检、标准答案对账）
 tests/test_hardening.py        鲁棒性矩阵：任何输入都不 500、缺数据范围失败关闭、统一信封、UTC 时间戳
 tests/oracle.py                独立标准答案（不 import crm.*，按工单文字重算）
 evidence/                      tests.txt、migration.txt、http-demo.txt、postgres-check.txt、oracle*.txt
@@ -29,7 +29,7 @@ evidence/                      tests.txt、migration.txt、http-demo.txt、postg
 pip install -r requirements.txt -r requirements-dev.txt
 
 # 测试（SQLite，每用例独立库；不依赖 Docker / PG / Redis）
-python -m pytest                         # 173 passed，退出码 0
+python -m pytest                         # 174 passed，退出码 0
 python scripts/run_tests.py              # 同上，并把原始输出写 evidence/tests.txt
 python -m pytest -q tests/test_derive_status.py   # 只跑派生用例
 
@@ -45,6 +45,8 @@ CRM_DATABASE_URL=sqlite:///./var/local.db CRM_AUTO_CREATE_SCHEMA=true \
 # 生产迁移（PG 16）：起一次真实集群，跑 upgrade head / downgrade base / upgrade head 三步
 CRM_PG_BIN=/path/to/pgsql/bin python scripts/migration_check.py   # 结果写 evidence/migration.txt
 CRM_DATABASE_URL=postgresql+psycopg://crm_app@db:5432/member_space alembic upgrade head
+# 迁移与 ORM 模型零漂移（需先 upgrade head）：期望输出 "No new upgrade operations detected."
+CRM_DATABASE_URL=postgresql+psycopg://crm_app@db:5432/member_space python -m alembic check
 
 # 真实 HTTP 演示（先起 uvicorn，再跑）
 CRM_DATABASE_URL=postgresql+psycopg://crm_app@db:5432/member_space \
@@ -199,7 +201,9 @@ null 字段、超 BIGINT 整数（`2**63` / `2**80`）、超长 header（20 KB `
 
 ## 测试与证据
 
-- `evidence/tests.txt`：`python -m pytest` 原样输出，**173 passed**，退出码 0。
+- `evidence/tests.txt`：`python -m pytest` 原样输出，**174 passed**，退出码 0。
+  其中 `tests/test_schema.py` 在 DDL 层锁住 create_all 与 Alembic 迁移两条建表路径的枚举列宽度一致
+  （`VARCHAR(16)`），因此 `alembic check` 为零漂移。
   其中派生边界参数化 15 组（start 当天、end 当天、end 前第 30/31 天、人工状态优先、环境变量 N=7 等），
   另有 `tests/test_hardening.py` 58 条鲁棒性/失败关闭/信封/UTC 用例。
 - `evidence/migration.txt`：PostgreSQL **16** 真集群上的 Alembic 三步迁移，逐步退出码
