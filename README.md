@@ -14,13 +14,17 @@ crm/models.py                  companies / contracts / crm_memberships / crm_mem
 crm/errors.py                  业务错误码 + 框架层错误的统一 JSON 信封
 migrations/versions/0001_crm_memberships.py   Alembic 初始迁移
 scripts/migration_check.py     PostgreSQL 16 真库上的 Alembic 三步迁移（upgrade / downgrade / upgrade）
+scripts/pg_test_run.py         起临时 PostgreSQL 16 集群 + 建测试库 + 跑全量 pytest（本轮返工：全量用例跑在真 PG16 上）
+scripts/run_tests.py           跑 pytest 并落盘原始日志（--out；头部写明本次后端）
 scripts/http_demo.py           起 uvicorn + 真 PG，按四条验收场景发真实 HTTP 请求
 scripts/pg_check.py            PostgreSQL 16 真库校验（SQL 派生 vs Python 派生、库层约束）
 scripts/oracle_check.py        任意输入 + 标准答案对账（随机创建/改期/人工动作）
-tests/                         174 条 pytest（派生、校验、接口、人工动作、鲁棒性矩阵、DDL 自检、标准答案对账）
+tests/                         177 条 pytest（派生、校验、接口、人工动作、鲁棒性矩阵、DDL 自检、标准答案对账、后端契约）
+tests/conftest.py              后端切换：未设置 CRM_TEST_DATABASE_URL → 临时 SQLite 回退；设置后 → 真 PG16 + Alembic 迁移
+tests/test_backend.py          后端契约 + AC2–AC4 落库验证（PG16 模式下直接查 PG 版本与库表行数自证）
 tests/test_hardening.py        鲁棒性矩阵：任何输入都不 500、缺数据范围失败关闭、统一信封、UTC 时间戳
 tests/oracle.py                独立标准答案（不 import crm.*，按工单文字重算）
-evidence/                      tests.txt、migration.txt、http-demo.txt、postgres-check.txt、oracle*.txt
+evidence/                      tests.txt（PG16 全量）、tests-sqlite.txt（SQLite 回退）、migration.txt、http-demo.txt、postgres-check.txt、oracle*.txt
 ```
 
 ## 运行
@@ -28,9 +32,17 @@ evidence/                      tests.txt、migration.txt、http-demo.txt、postg
 ```bash
 pip install -r requirements.txt -r requirements-dev.txt
 
-# 测试（SQLite，每用例独立库；不依赖 Docker / PG / Redis）
-python -m pytest                         # 174 passed，退出码 0
-python scripts/run_tests.py              # 同上，并把原始输出写 evidence/tests.txt
+# ── 全量测试跑在真实 PostgreSQL 16 上（本轮返工；交付日志 evidence/tests.txt 即此命令产出）──
+# 起临时 PG16 集群 → 建专用测试库 → pytest 会话内执行 Alembic `upgrade head` → 跑全部 177 条用例 → 停集群清理
+CRM_PG_BIN=/path/to/pgsql/bin python scripts/pg_test_run.py        # 177 passed；日志写 evidence/tests.txt
+# 或指定已有专用测试库直接跑（⚠️ 会 TRUNCATE 4 张业务表，只能指向专用测试库）：
+CRM_TEST_DATABASE_URL=postgresql+psycopg://user@host:5432/crm2816_test python -m pytest   # 177 passed
+CRM_TEST_DATABASE_URL=postgresql+psycopg://user@host:5432/crm2816_test \
+  python scripts/run_tests.py --out evidence/tests-postgres16.txt
+
+# ── SQLite 回退（未设置 CRM_TEST_DATABASE_URL 时；无需 Docker / PG / Redis）──
+python -m pytest                         # 177 passed，每用例独立临时库
+python scripts/run_tests.py --out evidence/tests-sqlite.txt
 python -m pytest -q tests/test_derive_status.py   # 只跑派生用例
 
 # 任意输入 + 标准答案对账（随机输入，逐条比对；--sensitivity 证明对账非空跑）
@@ -52,15 +64,33 @@ CRM_DATABASE_URL=postgresql+psycopg://crm_app@db:5432/member_space python -m ale
 CRM_DATABASE_URL=postgresql+psycopg://crm_app@db:5432/member_space \
 CRM_DEMO_BASE_URL=http://<uvicorn-host>:<port> python scripts/http_demo.py   # 结果写 evidence/http-demo.txt
 
-# 真库口径校验（本机 PostgreSQL 16 二进制，沙箱禁监听时用单用户后端）
+# 真库口径校验（本机 PostgreSQL 16 二进制，不占端口跑单用户后端）
 CRM_PG_BIN=/path/to/pgsql/bin python scripts/pg_check.py   # 结果写 evidence/postgres-check.txt
 ```
+
+## 测试后端：PostgreSQL 16 全量 / SQLite 回退
+
+`tests/conftest.py` 只由环境变量决定后端，用例本身不感知：
+
+| 环境 | 行为 |
+| --- | --- |
+| 设置 `CRM_TEST_DATABASE_URL`（`postgresql+psycopg://...` 或 `postgresql://...`） | **全量 177 条**跑在真实 PostgreSQL 16 上：pytest 会话启动先执行 `alembic upgrade head`，核对 `alembic_version = 2816a1_memberships` 且 `server_version_num` 属 PG 16；每个用例开始前 `TRUNCATE` 4 张业务表再播种（⚠️ 请指向专用测试库）。AC2–AC4 的接口测试同样落在这套 PG 表上 |
+| 未设置（默认） | SQLite 回退：每用例一个临时文件库，`create_all` 建表；不依赖 Docker / PG / Redis |
+
+- 实际后端会写进 pytest 头部与终端摘要（`crm-test-backend: PostgreSQL 16 真服务器 ... | alembic upgrade head -> 2816a1_memberships`），
+  `evidence/tests.txt` 原始日志即可自证；`tests/test_backend.py` 再断言「设置了 `CRM_TEST_DATABASE_URL` 就必须真跑在 PG16
+  上」，并直接查 PG 版本与 AC2–AC4 的落库行数/审计条数。
+- `CRM_DATABASE_URL`（生产/本地起服务用）不会被测试当作测试库；若它指向 PostgreSQL 而 `CRM_TEST_DATABASE_URL`
+  未设置，会话头会打印 `crm-test-warning`，避免误以为跑在 PG 上。
+- 连不上测试库时 `5s` 内快速失败（`ERROR: 连不上 PostgreSQL 测试库...`，退出码 4），不会卡在 libpq 默认超时。
 
 ## 环境变量（配置与密钥只从环境变量读取）
 
 | 变量 | 默认 | 作用 |
 | --- | --- | --- |
-| `CRM_DATABASE_URL` | `postgresql+psycopg://crm_app@localhost:5432/member_space` | 数据库连接串；测试用 SQLite |
+| `CRM_DATABASE_URL` | `postgresql+psycopg://crm_app@localhost:5432/member_space` | 应用数据库连接串（本地起服务 / Alembic 迁移） |
+| `CRM_TEST_DATABASE_URL` | 未设置 | **测试专用**：设置后全量 pytest 跑在真实 PG16 上（会话内 `alembic upgrade head` + 每用例 `TRUNCATE`）；未设置则回退临时 SQLite。⚠️ 该库 4 张业务表会被清空，只指向专用测试库 |
+| `CRM_PG_BIN` | 自动探测 `C:\pg16\pgsql\bin` 等 | PostgreSQL 16 的 bin 目录（`migration_check.py` / `pg_test_run.py` / `pg_check.py` 用） |
 | `CRM_MEMBERSHIP_EXPIRING_DAYS` | `30` | 距 `end_date` 不超过 N 天为 `expiring`；1–365，非法值启动失败 |
 | `CRM_REDIS_URL` | `redis://localhost:6379/0` | 预留（本单未用缓存） |
 | `CRM_IAM_MODE` | `stub` | `stub` 信任网关注入身份头，接 IAM 后只改 `crm/deps.py:get_principal` |
@@ -201,11 +231,19 @@ null 字段、超 BIGINT 整数（`2**63` / `2**80`）、超长 header（20 KB `
 
 ## 测试与证据
 
-- `evidence/tests.txt`：`python -m pytest` 原样输出，**174 passed**，退出码 0。
-  其中 `tests/test_schema.py` 在 DDL 层锁住 create_all 与 Alembic 迁移两条建表路径的枚举列宽度一致
-  （`VARCHAR(16)`），因此 `alembic check` 为零漂移。
-  其中派生边界参数化 15 组（start 当天、end 当天、end 前第 30/31 天、人工状态优先、环境变量 N=7 等），
-  另有 `tests/test_hardening.py` 58 条鲁棒性/失败关闭/信封/UTC 用例。
+- `evidence/tests.txt`（**本轮返工重点**）：`CRM_PG_BIN=/path/to/pgsql/bin python scripts/pg_test_run.py`
+  的原始输出——在临时 **PostgreSQL 16.2** 真集群（`127.0.0.1:55437/crm2816_test`）上跑**全量**用例：
+  pytest 会话启动执行 `alembic upgrade head`，`crm-test-backend: PostgreSQL 16 真服务器 ... | alembic upgrade head -> 2816a1_memberships`，
+  末行 `====================== 177 passed, 2 warnings in 28.34s =======================`，退出码 0。
+  覆盖 AC1–AC4 的单元/接口测试、`tests/test_hardening.py` 58 条鲁棒性/失败关闭/信封/UTC 用例、
+  `tests/test_backend.py` 3 条后端契约/落库自证用例。
+- `evidence/tests-sqlite.txt`：未设置 `CRM_TEST_DATABASE_URL` 时的 SQLite 回退全量输出
+  （`python scripts/run_tests.py --out evidence/tests-sqlite.txt`），
+  末行 `====================== 177 passed, 2 warnings in 18.25s =======================`，退出码 0。
+- `tests/test_backend.py`：断言「设置了 `CRM_TEST_DATABASE_URL` 就必须真跑在 PG16 上」，
+  在 PG 模式直接查 `select version()` / `server_version_num` / `alembic_version`，并核对 AC2
+  （suspend→resume 重派生 + 2 条审计）、AC3（expired terminate 409 且行仍 expired、无审计）、
+  AC4（flex 0 席位 201、standard 0 席位 422 不落库）的库表行数；SQLite 回退时断言对应 SQLite 契约。
 - `evidence/migration.txt`：PostgreSQL **16** 真集群上的 Alembic 三步迁移，逐步退出码
   `[0, 0, 0]`（upgrade head → downgrade base → upgrade head），迁移后 4 张业务表齐全、
   2 个多租户组合索引存在、`alembic_version = 2816a1_memberships`；4 类非法行
